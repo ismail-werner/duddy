@@ -54,8 +54,9 @@ function uiCheck(win, app) {
     })()`);
     const shots = (process.env.DUDDY_SHOTS || '').split(',').filter(Boolean);
     for (const v of shots) {
-      const SPECIAL = { 'bt-razer': "view('bluetooth'); BT.sel = '445ECD59F23C'; btPaint()", 'bt-smart': "view('bluetooth'); BT.sel = 'A4AC0F7FBDEE'; BT.smart = true; btPaint()", 'bt-phone': "view('bluetooth'); BT.sel = 'F421CA8D7AC4'; BT.smart = false; btPaint()" };
-      await win.webContents.executeJavaScript("hovering = true; " + (SPECIAL[v] || "view('" + v + "')") + "; new Promise((r) => setTimeout(r, 1500))");
+      const SPECIAL = { 'bt-razer': "view('bluetooth'); BT.sel = '445ECD59F23C'; btPaint()", 'bt-smart': "view('bluetooth'); BT.sel = 'A4AC0F7FBDEE'; BT.smart = true; btPaint()", 'lyrics': "view('music'); lyToggle(true)", 'bt-phone': "view('bluetooth'); BT.sel = 'F421CA8D7AC4'; BT.smart = false; btPaint()" };
+      await win.webContents.executeJavaScript("(async () => { hovering = true; open(); await new Promise((r) => setTimeout(r, 1000)); " + (SPECIAL[v] || "view('" + v + "')") + "; await new Promise((r) => setTimeout(r, " + (v === 'lyrics' ? 6000 : 1500) + ")); })()");
+      if (v === 'lyrics') console.log('LY', await win.webContents.executeJavaScript("JSON.stringify({state: LY.state, key: LY.key, lines: LY.lines && LY.lines.length, cur: LY.cur, mi: mi && {t: mi.title, a: mi.artist, playing: mi.playing, pos: mi.pos, dur: mi.dur}})"));
       const img = await win.webContents.capturePage({ x: 0, y: 0, width: 720, height: 320 });
       require('fs').writeFileSync(require('path').join(require('os').tmpdir(), 'duddy-shot-' + v + '.png'), img.toPNG());
     }

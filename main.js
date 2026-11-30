@@ -280,16 +280,20 @@ const clean = (s) => String(s || '').replace(/\s*[\(\[].*?[\)\]]/g, '').replace(
 async function lrc(url) { const r = await fetch(url, { headers: { 'user-agent': 'Duddy (github.com/ismail-werner/duddy)' }, signal: AbortSignal.timeout(8000) }); return r.ok ? r.json() : null; }
 ipcMain.handle('lyrics', async (_, artist, title, dur) => {
   const key = [artist, title, dur].join('|'); if (lyCache.has(key)) return lyCache.get(key);
-  const q = (o) => new URLSearchParams(o).toString(); let out = null;
-  try {
-    let r = await lrc('https://lrclib.net/api/get?' + q({ artist_name: artist || '', track_name: title || '', ...(dur ? { duration: dur } : {}) }));
-    if (!r || !(r.syncedLyrics || r.plainLyrics)) { // fall back to a search with a cleaned-up title
-      const list = await lrc('https://lrclib.net/api/search?' + q({ q: (clean(artist) + ' ' + clean(title)).trim() }));
-      r = (list || []).find((x) => x.syncedLyrics) || (list || []).find((x) => x.plainLyrics) || null;
-    }
-    if (r) out = { synced: r.syncedLyrics || '', plain: r.plainLyrics || '' };
-  } catch {}
-  lyCache.set(key, out); if (lyCache.size > 40) lyCache.delete(lyCache.keys().next().value);
+  const q = (o) => new URLSearchParams(o).toString();
+  const first = String(artist || '').split(/\s*(?:,|&|;|\bfeat\.?|\bft\.?)\s*/i)[0].trim(); // Spotify lists every artist: "A, B", the database knows the main one
+  const near = (x) => !dur || !x.duration || Math.abs(x.duration - dur) <= 4; // prefer the version of the right length (not the live or radio edit)
+  const best = (list) => { const ok = (list || []).filter((x) => x.syncedLyrics || x.plainLyrics); return ok.find((x) => x.syncedLyrics && near(x)) || ok.find((x) => x.syncedLyrics) || ok[0] || null; };
+  const tries = [
+    () => lrc('https://lrclib.net/api/get?' + q({ artist_name: artist || '', track_name: title || '', ...(dur ? { duration: dur } : {}) })),
+    () => lrc('https://lrclib.net/api/get?' + q({ artist_name: first, track_name: clean(title), ...(dur ? { duration: dur } : {}) })),
+    async () => best(await lrc('https://lrclib.net/api/search?' + q({ q: (first + ' ' + clean(title)).trim() }))),
+    async () => best(await lrc('https://lrclib.net/api/search?' + q({ track_name: clean(title), artist_name: first }))),
+  ];
+  let r = null, offline = false;
+  for (const t of tries) { try { const x = await t(); if (x && (x.syncedLyrics || x.plainLyrics)) { r = x; break; } } catch { offline = true; } }
+  const out = r ? { synced: r.syncedLyrics || '', plain: r.plainLyrics || '' } : null;
+  if (out || !offline) { lyCache.set(key, out); if (lyCache.size > 40) lyCache.delete(lyCache.keys().next().value); } // a network hiccup is never remembered
   return out;
 });
 // ---- prayer times: the calculation is local; only the city search goes online (open-meteo.com) ----

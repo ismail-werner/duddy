@@ -85,7 +85,7 @@ Open Settings and turn on **Claude Code alerts**. Duddy shows exactly what it wi
 - Turn the switch off to remove Duddy's entries; other hooks are left alone.
 - Connect from the **installed** app so the hook points at `Duddy.exe`. If you move or reinstall Duddy somewhere else, switch it off and on once.
 
-Headphones for both phone and laptop: press **Switch to phone** to let the laptop go (the music pauses so it doesn't jump to the speakers) and **Switch to laptop** to take them back. Turn on **Take headphones over when music plays here** in Smart options and starting a song on the laptop brings your favourite (or last used) headphones over by itself. Windows can't see what your phone is doing, so this is one-way: the laptop takes over when *it* starts playing.
+Headphones for both phone and laptop: **Switch to laptop** takes them over from your phone. Turn on **Take headphones over when music plays here** in Smart options and starting a song on the laptop brings your favourite (or last used) headphones over by itself. Windows can't see what your phone is doing, so this is one-way: the laptop takes over when *it* starts playing.
 
 Bluetooth notes: **Disconnect** turns the device's Bluetooth services off until you press **Connect** again (it stays paired). Battery levels show for devices that report them to Windows (most earbuds do).
 

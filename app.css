@@ -2,7 +2,7 @@
     --pop: cubic-bezier(.3, 1.12, .4, 1);
     --out: cubic-bezier(.45, 0, .2, 1);
     --accent: #ff2d4f;
-    --bg: #050507; --s1: #15151a; --s2: #1e1e24; --line: rgba(255,255,255,.10);
+    --bg: #000; --s1: #15151a; --s2: #1e1e24; --line: rgba(255,255,255,.10);
     --txt: #fff; --muted: rgba(255,255,255,.64); --dim: rgba(255,255,255,.4);
   }
   * { box-sizing: border-box; }

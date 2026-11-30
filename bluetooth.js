@@ -53,21 +53,15 @@ function btDetail(d) {
       (canSound ? '<button id="bt-mute" class="' + (d.muted ? 'on' : '') + '">' + ico(d.muted ? HUD_ICONS.mute : HUD_ICONS.volume) + '<span>' + (d.muted ? 'Unmute' : 'Mute') + '</span></button>' +
         '<button id="bt-out" class="' + (d.isDefault ? 'on' : '') + '">' + ico(HUD_ICONS.headphones) + '<span>' + (d.isDefault ? 'Back to speakers' : 'Use for sound') + '</span></button>' : '') +
       '<button id="bt-fav" class="' + (fav ? 'on' : '') + '">' + ico(STAR) + '<span>' + (fav ? 'Favourite' : 'Favourite') + '</span></button></div>' +
-      (d.audio ? '<button id="bt-hand" class="hand">' + ico(PHONE) + '<span>Switch to phone</span></button>' : '') +
       (canSound && d.vol != null ? '<div class="btvol">' + ico(HUD_ICONS.volume) + '<input type="range" id="bt-vol" min="0" max="100" value="' + d.vol + '" style="--v:' + d.vol + '%"><em>' + d.vol + '%</em></div>' : '')
       : '<div class="btact"><button id="bt-conn" class="big">' + (BT.busy[d.addr] ? 'Connecting…' : d.audio ? 'Switch to laptop' : 'Connect') + '</button><button id="bt-fav" class="' + (fav ? 'on' : '') + '">' + ico(STAR) + '<span>Favourite</span></button></div>' +
-        '<p class="btnote">' + (d.audio ? 'On your phone right now? This takes them over for the laptop. Use "Switch to phone" to give them back.' : 'Turn the device on and keep it close.') + ' It stays paired either way.</p>') +
+        '<p class="btnote">' + (d.audio ? 'On your phone right now? This takes them over for the laptop.' : 'Turn the device on and keep it close.') + ' It stays paired either way.</p>') +
     '<div class="btsm"><button id="bt-smart" class="smartbtn">Smart options <svg class="icon" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><div class="btsmp' + (BT.smart ? ' open' : '') + '"><label><span>Take headphones over when music plays here</span><i class="btsw' + (BTc.takeover ? ' on' : '') + '" id="bt-s-take"></i></label><label><span>Pause music on disconnect</span><i class="btsw' + (BTc.pause ? ' on' : '') + '" id="bt-s-pause"></i></label><label><span>Low battery alert</span><i class="btsw' + (BTc.low ? ' on' : '') + '" id="bt-s-low"></i></label></div></div>';
   el.querySelector('.bth b').textContent = d.name;
   const chips = d.audio && d.connected ? [] : btChips(d); if (chips.length) { const c = document.createElement('div'); c.className = 'btchips'; chips.forEach((t) => { const s = document.createElement('span'); s.textContent = t; c.append(s); }); el.querySelector('.bth').after(c); }
   const on = (id, fn) => { const x = $(id); if (x) x.onclick = fn; };
   on('bt-mute', () => { btCmd('mute ' + d.addr); snd('poke'); });
   on('bt-out', () => { btCmd('output ' + d.addr); snd('poke'); });
-  on('bt-hand', () => { // give the headphones to the phone: let go here (and stop the music so it doesn't jump to the speakers)
-    if (mi && mi.playing) mediaCmd('play');
-    BT.busy[d.addr] = 'disconnect'; BT.handed = d.addr; btCmd('disconnect ' + d.addr); btPaint();
-    peek({ icon: 'phone', title: 'Switching to your phone', text: d.name + ' is free for it now', tone: 'good', ms: 3200 });
-  });
   on('bt-smart', () => { BT.smart = !BT.smart; btPaint(); });
   on('bt-s-take', () => { BTc.takeover = !BTc.takeover; btSave(); btPaint(); });
   on('bt-conn', () => { BT.busy[d.addr] = 'connect'; btCmd('connect ' + d.addr); btPaint(); });
